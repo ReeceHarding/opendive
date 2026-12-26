@@ -185,6 +185,35 @@ test("fixture scoring rejects false success and records missing and duplicate ef
   );
   assert.equal(score(expected, expected, true, "timeout").outcome, "timeout");
 });
+test("summary counts verified effects under two seconds with missing steps included", () => {
+  const { summarize } = require("../scripts/bench-results");
+  const row = (changes) => ({
+    id: 1,
+    outcome: "passed",
+    falseSuccess: false,
+    duplicates: 0,
+    firstMs: 100,
+    firstCorrectMs: 100,
+    changes,
+    elapsedMs: 200,
+  });
+  const report = summarize([row([420, null, 1999, 2000])]);
+  assert.deepEqual(report.changeToEffectUnder2s, { count: 2, total: 4 });
+  assert.deepEqual(report.changeToEffectMs, {
+    n: 3,
+    missing: 1,
+    p50: 1999,
+    p95: 2000,
+  });
+  assert.deepEqual(summarize([]).changeToEffectUnder2s, {
+    count: 0,
+    total: 0,
+  });
+  assert.deepEqual(summarize([row([0, -1, NaN, 1999])]).changeToEffectUnder2s, {
+    count: 2,
+    total: 4,
+  });
+});
 test("local vision fixtures never target an external host or accept a credential", () => {
   const { localEndpoint } = require("../scripts/bench-results");
   const url = "http://127.0.0.1:18654/v1";

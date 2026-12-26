@@ -32,6 +32,7 @@ function distribution(values) {
   };
 }
 function summarize(rows) {
+  const changes = rows.flatMap((r) => r.changes);
   return {
     os: process.platform,
     arch: process.arch,
@@ -49,7 +50,12 @@ function summarize(rows) {
     duplicateEffects: rows.reduce((n, r) => n + r.duplicates, 0),
     firstInputMs: distribution(rows.map((r) => r.firstMs)),
     firstCorrectMs: distribution(rows.map((r) => r.firstCorrectMs)),
-    changeToEffectMs: distribution(rows.flatMap((r) => r.changes)),
+    changeToEffectMs: distribution(changes),
+    changeToEffectUnder2s: {
+      count: changes.filter((ms) => Number.isFinite(ms) && ms >= 0 && ms < 2000)
+        .length,
+      total: changes.length,
+    },
     elapsedMs: distribution(rows.map((r) => r.elapsedMs)),
   };
 }

@@ -34,7 +34,7 @@ In **Drive** mode, GPT-Live 1.2 passes the spoken task to ChatGPT via Codex. Cua
 | [macOS](https://elreco.github.io/opendive/download/) | Apple silicon or Intel. Ad hoc signed, without Apple notarization. Check microphone, screen recording and accessibility permissions. |
 | [Linux](docs/linux.md) | x64 or ARM64. Install the desktop tools for your session and check the Wayland notes. |
 
-[SHA-256 checksums and packages](https://github.com/elreco/opendive/releases/latest) · [Source ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Setup guides](https://elreco.github.io/opendive/guides/)
+[SHA-256 checksums and packages](https://github.com/elreco/opendive/releases/latest) · [How to verify your download](docs/verify-download.md) · [Source ZIP](https://github.com/elreco/opendive/archive/refs/heads/main.zip) · [Setup guides](https://elreco.github.io/opendive/guides/)
 
 ## Quick start
 

@@ -52,6 +52,44 @@ test("recommend only desktop downloads and prefer browser CPU hints", async () =
   );
 });
 
+test("recommend a Windows build for 32-bit browsers and without CPU hints", async () => {
+  const windows = (userAgent, getHighEntropyValues) =>
+    target({
+      platform: "Win32",
+      userAgent,
+      userAgentData: { platform: "Windows", getHighEntropyValues },
+    });
+  const x86 = (wow64) => async () => ({
+    architecture: "x86",
+    bitness: "32",
+    wow64,
+  });
+  const rejected = async () => {
+    throw Error("Unavailable");
+  };
+
+  // A 32-bit browser on 64-bit Windows, then a 32-bit Windows.
+  assert.deepEqual(await windows("Windows NT 10.0", x86(true)), {
+    os: "win",
+    arch: "x64",
+  });
+  assert.deepEqual(await windows("Windows NT 10.0; Win64; x64", x86(false)), {
+    os: "win",
+  });
+
+  assert.deepEqual(await windows("Windows NT 10.0; ARM64", rejected), {
+    os: "win",
+    arch: "arm64",
+  });
+  assert.deepEqual(
+    await target({
+      platform: "Win32",
+      userAgentData: { getHighEntropyValues: rejected },
+    }),
+    { os: "win", arch: undefined },
+  );
+});
+
 test("every desktop build links directly to the same public GitHub release", () => {
   const html = readFileSync(
     path.join(__dirname, "../docs/download/index.html"),

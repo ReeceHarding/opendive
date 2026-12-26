@@ -277,6 +277,7 @@ The last JSON line reports the OS build, architecture, project version, pinned d
 
 - `firstInputMs` measures from fixture setup completion to the first submitted input. `firstCorrectMs` counts only input later matched to a correct state transition.
 - `changeToEffectMs` measures from the renderer updating its controls to the corresponding event handler. It excludes any preceding loading state and is not a physical display measurement.
+- `changeToEffectUnder2s` counts expected steps whose verified change-to-effect timing is under 2,000 ms, alongside the total expected steps. It measures time from the fixture changing to an observed effect and includes more than model latency.
 - `elapsedMs` includes the full attempt. Success requires both the exact effect sequence and a visible confirmation code. A claimed pass without both counts as a false success. Additional occurrences of an expected effect count as duplicates. Run `node --test test/benchmarks.test.js` for two intentionally false successes (an edit without saving and a repeated save).
 - These runs do not measure interrupt latency or real-world model reliability. Do not compare the fixture timings to a voice assistant.
 

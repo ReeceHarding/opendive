@@ -236,6 +236,51 @@ for (const [, target, value] of players.matchAll(
     target === "player" || Number(value) >= 0,
     "Demo controls must stay in the tab order",
   );
+// Each demo needs default captions in the page language, from its own file:
+// orders.vtt on the English page, orders.fr.vtt on the French one.
+function checkCaptions(video, file, lang) {
+  const local = (node) =>
+    path.posix.join(path.posix.dirname(file), attr(node, "src") || "");
+  const source = findAll(video, (node) => node.nodeName === "source")[0];
+  assert(source, file + " has a demo video without a source");
+  const movie = local(source);
+  const where = file + " " + path.posix.basename(movie, ".mp4") + " demo";
+  const track = findAll(
+    video,
+    (node) =>
+      node.nodeName === "track" &&
+      attr(node, "kind") === "captions" &&
+      attr(node, "default") !== undefined,
+  )[0];
+  assert(track, where + " has no default captions track");
+  assert.equal(
+    attr(track, "srclang"),
+    lang,
+    where + " captions must be in the page language",
+  );
+  assert(attr(track, "label")?.trim(), where + " captions need a label");
+  const captions = local(track);
+  assert.equal(
+    captions,
+    movie.replace(/\.mp4$/, lang === "en" ? ".vtt" : `.${lang}.vtt`),
+    where + " links to the wrong captions file",
+  );
+  assert(
+    fs.existsSync(path.join(dir, captions)),
+    where + " captions file is missing: " + captions,
+  );
+  const text = read(captions);
+  assert(
+    /^\uFEFF?WEBVTT(?:[ \t\r\n]|$)/.test(text),
+    where + " captions have no WEBVTT header",
+  );
+  assert(
+    /^(?:\d{2,}:)?\d{2}:\d{2}\.\d{3}[ \t]+-->[ \t]+(?:\d{2,}:)?\d{2}:\d{2}\.\d{3}.*\r?\n[ \t]*\S/m.test(
+      text,
+    ),
+    where + " captions have no cue",
+  );
+}
 for (const [file, lang] of [
   ["index.html", "en"],
   ["fr/index.html", "fr"],
@@ -248,13 +293,15 @@ for (const [file, lang] of [
   );
   const videos = findAll(parse(html), (node) => node.nodeName === "video");
   assert(videos.length, file + " has no demo videos");
-  for (const video of videos)
+  for (const video of videos) {
     assert(
       attr(video, "controls") !== undefined &&
         (attr(video, "aria-label") || "").trim() &&
         !attr(video, "tabindex"),
       file + " demo video must keep native controls and an accessible name",
     );
+    checkCaptions(video, file, lang);
+  }
   assert(playNames[lang], file + " demo play control has no accessible name");
 }
 console.log(

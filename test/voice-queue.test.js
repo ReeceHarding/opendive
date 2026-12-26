@@ -83,6 +83,49 @@ test("an empty or missing part cannot turn the rest into a standalone action", a
   }
 });
 
+test("a clip over the segment limit discards the whole command", async () => {
+  const queue = new VoiceQueue(2);
+  const first = deferred();
+  const second = deferred();
+  const signals = [];
+  const start = (part) => (signal) => {
+    signals.push(signal);
+    return part.promise;
+  };
+  const earlier = queue.collect(start(first));
+  assert(queue.resume());
+  const latest = queue.collect(start(second));
+  assert(queue.resume());
+  await new Promise(setImmediate);
+  assert.equal(signals.length, 2);
+
+  const overflow = new AbortController();
+  let started = false;
+  let rejected;
+  queue
+    .collect(() => {
+      started = true;
+      return "send that";
+    }, overflow)
+    .then((text) => {
+      rejected = text;
+    });
+  await new Promise(setImmediate);
+  assert.equal(rejected, "");
+  assert(overflow.signal.aborted);
+  assert.deepEqual(
+    signals.map((signal) => signal.aborted),
+    [true, true],
+  );
+  assert.equal(await earlier, null);
+  assert.equal(await latest, null);
+
+  first.resolve("don't");
+  second.resolve("send that");
+  assert.equal(await queue.collect(() => "scroll down"), "scroll down");
+  assert.equal(started, false);
+});
+
 test("a failed transcription aborts the other clip and leaves the next request independent", async () => {
   const queue = new VoiceQueue();
   const first = deferred();
